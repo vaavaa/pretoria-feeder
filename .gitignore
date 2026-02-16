@@ -1,0 +1,50 @@
+# === Frigate / медиа ===
+# Записи, клипы, снимки (большие, генерируются в рантайме)
+storage/
+
+# Модели (скачиваются скриптами или собираются)
+models/
+*.onnx
+*.engine
+*.plan
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.env.local
+.env.*.local
+
+# === Переменные окружения (секреты) ===
+.env
+
+# === IDE / редакторы ===
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# === ОС ===
+.DS_Store
+Thumbs.db
+
+# === Логи и временные файлы ===
+*.log
+logs/
+tmp/
+temp/
+/tmp/
+
+# === Docker ===
+docker-compose.override.yml
+.docker/
+
+# === Прочее ===
+*.bak
+*.tmp

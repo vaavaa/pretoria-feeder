@@ -1,0 +1,61 @@
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    container_name: mediamtx
+    ports:
+      - "${MEDIAMTX_PORT:-8554}:8554"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  youtube-proxy:
+    build: ./youtube-proxy
+    container_name: youtube-proxy
+    depends_on:
+      mediamtx:
+        condition: service_started
+    # Проброс GPU для NVENC (если NVIDIA Container Toolkit установлен на хосте)
+    gpus: all
+    environment:
+      - YOUTUBE_URL=${YOUTUBE_URL}
+      - RTSP_URL=${RTSP_URL:-rtsp://mediamtx:8554/youtube}
+      - VIDEO_ENCODER=${VIDEO_ENCODER:-auto}
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable-tensorrt
+    container_name: frigate
+    privileged: true
+    shm_size: "512mb"
+    gpus: all
+    ports:
+      - "${FRIGATE_HTTP_PORT:-5000}:5000"
+    volumes:
+      - ./config.yml:/config/config.yml
+      - ./storage:/media/frigate
+      - ./models:/models
+      - ./labelmap:/labelmap
+    environment:
+      - TZ=${TZ:-Asia/Almaty}
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+        limits:
+          memory: 4G
+    restart: unless-stopped
+
