@@ -1,5 +1,7 @@
 # Frigate YouTube — детекция птиц на трансляции с кормушки
 
+![Прямой эфир Frigate — кормушка, детекция птиц](read-me-pic.png)
+
 Открытый проект: подключаем **YouTube live** (стрим с кормушки) к **Frigate NVR** и получаем детекцию птиц (YOLOv9), зоны, алерты и запись.
 
 Цепочка: **YouTube → youtube-proxy (streamlink + ffmpeg) → MediaMTX (RTSP) → Frigate (ONNX, детекция bird)**.
