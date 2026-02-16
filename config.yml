@@ -2,8 +2,14 @@ mqtt:
   enabled: false
 
 detectors:
+  # Встроенный ONNX (YOLOv9 и т.п.)
   onnx:
     type: onnx
+  # YOLO-World через отдельный сервис (Deepstack-совместимый API)
+  yolo_world:
+    type: deepstack
+    api_url: http://yolo-world-detector:8000/v1/vision/detection
+    api_timeout: 10.0
 
 model:
   model_type: yolo-generic
@@ -36,6 +42,8 @@ cameras:
 
     detect:
       enabled: true
+      # Детекция птиц через YOLO-World (для ONNX замените на onnx)
+      detector: yolo_world
       width: 1024
       height: 576
       fps: 20

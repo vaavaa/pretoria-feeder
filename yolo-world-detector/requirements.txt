@@ -1,0 +1,14 @@
+# YOLO-World Deepstack-compatible API
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.6
+numpy>=1.24.0
+
+# Быстрая декодировка изображений: bytes -> BGR за один шаг (без PIL)
+opencv-python-headless>=4.8.0
+
+# YOLO-World: Ultralytics поддерживает YOLO-World (open-vocabulary)
+ultralytics>=8.1.0
+
+# Опционально для GPU в Docker (раскомментировать в Dockerfile при сборке с CUDA):
+# onnxruntime-gpu
