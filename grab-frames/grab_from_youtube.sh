@@ -10,7 +10,7 @@
 #   SAVE_FIRST=1 ./grab_from_youtube.sh "https://..."
 # Режим "5 циклов, пауза 3 мин" (разнообразие для разметки кормушки):
 #   GRAB_CYCLES=5 GRAB_INTERVAL=180 ./grab_from_youtube.sh "https://..." dataset
-#   Опционально: GRAB_DURATION=30 — секунд съёмки за цикл (по умол. 30, т.е. ~30 кадров за цикл).
+#   Опционально: GRAB_DURATION=60 — секунд съёмки за цикл (по умол. 60; кадр раз в 2 с → ~30 кадров за цикл).
 # При ошибке "Precondition check failed" / 400: обновите yt-dlp (pip install -U yt-dlp)
 #   или попробуйте: YT_PLAYER_CLIENT=web ./grab_from_youtube.sh "https://..."
 
@@ -22,7 +22,7 @@ mkdir -p "$OUT_DIR"
 # Режим циклов: N циклов съёмки, между циклами пауза (для разнообразия сцен у кормушки)
 GRAB_CYCLES="${GRAB_CYCLES:-0}"       # 0 = один непрерывный запуск
 GRAB_INTERVAL="${GRAB_INTERVAL:-180}" # секунд между циклами (по умол. 3 мин)
-GRAB_DURATION="${GRAB_DURATION:-30}"  # секунд съёмки за один цикл (~столько же кадров при 1 fps)
+GRAB_DURATION="${GRAB_DURATION:-60}"  # секунд съёмки за один цикл (при кадре раз в 2 с → ~30 кадров)
 
 # Максимальное качество. -f b = best pre-merged (без предупреждения).
 # --hls-prefer-native: качать HLS сегменты самим yt-dlp (с нужными заголовками), иначе ffmpeg получит URL и даст 403.
@@ -32,7 +32,7 @@ YT_OPTS=(-f "$FORMAT" --no-part --hls-prefer-native)
 [[ -n "${YT_PLAYER_CLIENT}" ]] && YT_OPTS+=(--extractor-args "youtube:player_client=${YT_PLAYER_CLIENT}")
 
 echo "URL: $URL"
-echo "Кадры: $OUT_DIR/%06d.jpg (1 кадр/сек, JPEG q:v 2)"
+echo "Кадры: $OUT_DIR/%06d.jpg (1 кадр каждые 2 с, JPEG q:v 2)"
 if [[ -n "${GRAB_CYCLES}" && "${GRAB_CYCLES}" -gt 0 ]]; then
   echo "Режим: ${GRAB_CYCLES} циклов, пауза ${GRAB_INTERVAL} с между циклами, ${GRAB_DURATION} с съёмки за цикл."
 fi
@@ -49,7 +49,7 @@ if [[ -n "${SAVE_FIRST}" ]]; then
   if [[ -s "$TMP_VIDEO" ]]; then
     NEXT=$((1 + $(ls -1 "$OUT_DIR"/[0-9]*.jpg 2>/dev/null | wc -l)))
     ffmpeg -hide_banner -loglevel warning -i "$TMP_VIDEO" \
-      -vf fps=1 -q:v 2 -start_number "$NEXT" -y "$OUT_DIR/%06d.jpg"
+      -vf fps=0.5 -q:v 2 -start_number "$NEXT" -y "$OUT_DIR/%06d.jpg"
   fi
   exit 0
 fi
@@ -61,11 +61,11 @@ run_capture() {
   if [[ -n "${GRAB_CYCLES}" && "${GRAB_CYCLES}" -gt 0 ]]; then
     timeout "${GRAB_DURATION}" yt-dlp "${YT_OPTS[@]}" -o - "$URL" | \
       ffmpeg -hide_banner -loglevel warning -i pipe:0 \
-        -vf fps=1 -q:v 2 -start_number "$start_num" -y "$OUT_DIR/%06d.jpg" || true
+        -vf fps=0.5 -q:v 2 -start_number "$start_num" -y "$OUT_DIR/%06d.jpg" || true
   else
     yt-dlp "${YT_OPTS[@]}" -o - "$URL" | \
       ffmpeg -hide_banner -loglevel warning -i pipe:0 \
-        -vf fps=1 -q:v 2 -start_number "$start_num" -y "$OUT_DIR/%06d.jpg"
+        -vf fps=0.5 -q:v 2 -start_number "$start_num" -y "$OUT_DIR/%06d.jpg"
   fi
 }
 

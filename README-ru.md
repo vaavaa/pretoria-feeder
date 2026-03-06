@@ -143,6 +143,9 @@ YouTube Live
 │   └── coco-80.txt       # Классы COCO (bird и др.)
 ├── models/               # Сюда класть yolov9-s-640.onnx
 ├── storage/              # Записи и данные Frigate
+├── grab-frames/
+│   ├── grab_from_youtube.sh       # Кадры из YouTube (yt-dlp + ffmpeg, макс. разрешение)
+│   └── main.py                    # Захват по движению с RTSP (mediamtx)
 ├── scripts/
 │   ├── download-yolov9-s-640.sh   # Скачать готовую ONNX-модель
 │   └── build-yolov9-s-640.sh      # Собрать YOLOv9-s ONNX в Docker
@@ -150,6 +153,25 @@ YouTube Live
     ├── Dockerfile        # FFmpeg (NVENC) + streamlink
     └── start.sh          # Запуск streamlink → ffmpeg → RTSP
 ```
+
+---
+
+## Захват кадров для датасета
+
+Скрипт **`grab-frames/grab_from_youtube.sh`** сохраняет по 1 кадру в секунду в максимальном качестве (требуется **yt-dlp** и ffmpeg):
+
+```bash
+cd grab-frames
+./grab_from_youtube.sh "https://www.youtube.com/watch?v=VIDEO_ID" dataset
+```
+
+При обрывах на длинных live-стримах используйте режим «сначала в файл» — уже скачанная часть сохранится, затем из неё извлекутся кадры:
+
+```bash
+SAVE_FIRST=1 ./grab_from_youtube.sh "https://..." dataset
+```
+
+Альтернатива: **`main.py`** читает RTSP (`mediamtx`) и сохраняет кадры только при движении в ROI (под настройку кормушки).
 
 ---
 
